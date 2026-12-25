@@ -88,7 +88,7 @@ em{display:block;font-style:normal;font-weight:700;font-size:14px;margin-top:2px
 .carte summary{padding:0}.carte summary::after{display:none}
 .carte summary b{margin:8px 4px 0;line-height:1.25;font-size:15px}.carte summary .mut{margin:0 4px 4px;font-size:12px}
 nav{background:var(--pan);border:0;box-shadow:0 -2px 12px #00000012}
-nav button{box-shadow:none}nav button.on{background:var(--ink);color:#fff}
+nav{z-index:2}nav button{box-shadow:none}nav button.on{background:var(--ink);color:#fff}
 .stats b{color:var(--ink)}.liste li{border-radius:18px}
 .num{box-shadow:none}
 .cta[data-act=start]{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:2;box-shadow:0 4px 16px #0004}
@@ -111,6 +111,16 @@ body:has(.duo) .mouvement figcaption{display:none}
 .course{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:6px;font-weight:600}
 .course span{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none}
 .course.pris{color:var(--mut);text-decoration:line-through}.course.pris span{background:var(--tq);border-color:var(--tq);color:#fff}
+.motiv{margin:0 0 10px;text-align:left}.phrase{font-size:19px;font-weight:800;line-height:1.3}
+.barres{display:flex;align-items:flex-end;gap:4px;height:44px;margin-top:8px}.barres i{flex:1;max-width:22px;background:var(--tq);border-radius:4px}
+button.choisi{background:var(--tq);color:#fff}
+.grille>div>.mut{margin:0 4px 4px}.grille>div:has(details[open]){grid-column:1/-1}
+html.sombre{color-scheme:dark;--bg:#101317;--pan:#1c2127;--line:#353c46;--ink:#f2f3f5;--mut:#a3abb8;--or:#f2f3f5;--tq:#35b866}
+html.sombre .cta,html.sombre nav button.on{background:var(--ink);color:var(--bg)}
+html.sombre .dots{color:var(--ink)!important}
+html.sombre details{border-color:var(--line)}html.sombre .board button,html.sombre .row button:not(.choisi):not(.on){background:#2b323b}
+html.sombre .rappel{background:#4a3d0f}
+html.sombre button.choisi,html.sombre #rest{color:#08130c}
 </style>
 </head>
 <body>
@@ -145,7 +155,7 @@ const num=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFin
 const vide=()=>({v:1,series:2,seances:[],poids:[],draft:null,exporte:0});
 function valide(d){
   const n=x=>typeof x==='number'&&Number.isFinite(x);
-  return !!d&&d.v===1&&(d.courses===undefined||Array.isArray(d.courses)&&d.courses.every(c=>c&&typeof c.n==='string'&&typeof c.ok==='boolean'))&&[2,3].includes(d.series)&&Array.isArray(d.poids)&&d.poids.every(p=>p&&n(p.t)&&n(p.kg))
+  return !!d&&d.v===1&&(d.sombre===undefined||typeof d.sombre==='boolean')&&(d.phrases===undefined||Array.isArray(d.phrases)&&d.phrases.every(x=>typeof x==='string'))&&(d.courses===undefined||Array.isArray(d.courses)&&d.courses.every(c=>c&&typeof c.n==='string'&&typeof c.ok==='boolean'))&&[2,3].includes(d.series)&&Array.isArray(d.poids)&&d.poids.every(p=>p&&n(p.t)&&n(p.kg))
     &&Array.isArray(d.seances)&&d.seances.every(s=>s&&n(s.t)&&PLAN[s.type]&&Array.isArray(s.ex)&&s.ex.every(e=>e&&EX[e.id]&&Array.isArray(e.sets)&&e.sets.every(x=>x&&n(x.r)&&(x.kg===null||n(x.kg)))));
 }
 let data=vide(),illisible=false;
@@ -334,20 +344,27 @@ function fiche(id){
 const REPAS={
 'Petit-déjeuner':[
 ['Pain perdu banane','10 min','4 tranches de pain de mie, 2 œufs, un verre de lait entier, une noix de beurre, 1 banane','Bats les œufs avec le lait, trempe le pain, dore à la poêle. Banane par-dessus.'],
-['Porridge cacahuète','5 min','Flocons d’avoine, lait entier, 1 banane, 1 cuillère de beurre de cacahuète','Avoine et lait 2 à 3 min au micro-ondes. Ajoute le reste.'],
-['Tartines et yaourt','3 min','Pain, beurre, confiture, 1 yaourt grec, 1 verre de lait','Rien à cuire.']],
+['Tartines et yaourt','3 min','Pain, beurre, confiture, 1 yaourt aromatisé, 1 verre de lait','Rien à cuire.'],
+['Milkshake banane spéculoos','3 min','Lait entier, 1 banane, des spéculoos, pâte d’arachide lisse','Mixe et bois.']],
 'Repas':[
+['Poulet et patate douce à l’airfryer','25 min','1 patate douce, poulet en morceaux, huile d’olive, paprika','Tout à l’airfryer.'],
+['Steak et frites de patate douce','25 min','1 patate douce, 1 steak haché, huile d’olive','Frites à l’airfryer, steak à la poêle.'],
 ['Pâtes au thon','15 min','Pâtes, thon en boîte, crème, fromage râpé, petits pois surgelés','Cuis les pâtes avec les petits pois. Égoutte, mélange le reste.'],
 ['Pâtes bolo','20 min','Pâtes, steak haché, sauce tomate, huile d’olive','Fais cuire la viande à la poêle, ajoute la sauce, verse sur les pâtes.'],
 ['Pâtes carbo express','15 min','Pâtes, lardons, 2 œufs, fromage râpé, crème','Dore les lardons. Mélange pâtes, lardons, œufs et crème sur feu doux jusqu’à ce que les œufs soient cuits.'],
 ['Riz poulet crème','8 min','Riz micro-ondes, poulet déjà cuit, crème, légumes surgelés','Chauffe les légumes et le poulet avec la crème, ajoute le riz.'],
 ['Omelette fromage','8 min','3 œufs, fromage râpé, pain, un filet d’huile','Œufs battus à la poêle, fromage au milieu, pain à côté.'],
 ['Croque-monsieur','10 min','Pain de mie, jambon, fromage, beurre','Monte les croques, 8 min au four ou à la poêle.']],
+'À emporter en cours':[
+['Salade de pâtes aux sardines','15 min','Pâtes, sardines en boîte, tomates cerises, maïs, mayonnaise','À préparer la veille.'],
+['Wrap poulet','5 min','Galettes de blé, poulet cuit, fromage en tranches, sauce, salade','Roule et emballe.'],
+['Sandwich thon','5 min','Pain de mie, thon, mayonnaise, fromage','Écrase le thon avec la mayonnaise.']],
 'Collations sans cuisiner':[
-['Yaourt grec et céréales','2 min','Yaourt grec, céréales ou granola, miel','Mélange.'],
+['Marbré et lait','1 min','Marbré au chocolat ou Doowap, lait ou lait aromatisé','Rien à préparer.'],
+['Pop-corn et yaourt à boire','1 min','Pop-corn sucré, Yop ou autre yaourt à boire','Rien à préparer.'],
+['Yaourt aromatisé et céréales','2 min','Yaourt ou fromage blanc aromatisé sans morceaux, céréales ou granola','Mélange.'],
 ['Pain et beurre de cacahuète','2 min','Pain de mie, beurre de cacahuète, banane','Tartine et referme.'],
 ['Boisson protéinée et banane','1 min','Une boisson lactée protéinée, 1 banane','À glisser dans le sac de sport.'],
-['Sandwich thon','5 min','Pain, thon, mayonnaise, fromage','Écrase le thon avec la mayonnaise.'],
 ['Poignée de noix et fruits secs','0 min','Amandes, noix, raisins secs','À garder dans la poche ou au travail.']]};
 const NAV=[['home','Séance'],['exos','Exercices'],['bilan','Bilan'],['poids','Poids'],['manger','Manger']];
 const ecrans={
@@ -393,7 +410,7 @@ exos(){
   ${[['Semaine 1','2 séances légères. Une collation de plus par jour.'],['Semaine 2','2 séances. Essaie de ne sauter aucun repas.'],['Semaines 3 et 4','Portions un peu plus grandes. 3 séries si tout passe bien.'],['Après','Si le poids n’a pas bougé, montre la courbe à ton médecin.']].map(x=>`<div class="exo"><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')}
   <p class="mut" style="margin-top:8px">Selon ton travail. Une semaine sans, ça arrive : tu reprends là où tu en étais.</p>
   <div class="row">${[2,3].map(n=>`<button data-act="series" data-n="${n}" aria-pressed="${data.series===n}" class="${data.series===n?'on':''}">${n} séries</button>`).join('')}</div>
-  <h2>En salle</h2><ul><li>5 à 10 minutes de marche ou de vélo pour t’échauffer, puis une série légère avant la première machine. Pas de cardio en plus.</li><li>Douleur vive ou anormale : arrête l’exercice.</li><li>Malaise ou douleur à la poitrine : arrête tout et consulte, en urgence si ça persiste.</li></ul>`;
+  <h2>En salle</h2><ul><li>5 à 10 minutes de marche ou de vélo pour t’échauffer, puis une série légère avant la première machine. Le cardio en plus reste doux et facultatif.</li><li>Douleur vive ou anormale : arrête l’exercice.</li><li>Malaise ou douleur à la poitrine : arrête tout et consulte, en urgence si ça persiste.</li></ul>`;
 },
 bilan(){
   const s=data.seances,tot=s.map(chiffres).reduce((a,t)=>({series:a.series+t.series,kg:a.kg+t.kg}),{series:0,kg:0});
@@ -415,7 +432,7 @@ poids(){
   ${last?`<details><summary>Mes pesées</summary>${[...w].reverse().map(p=>`<div class="line"><span>${jour(p.t)} · ${fr(p.kg)} kg</span><button data-act="delw" data-t="${p.t}">Supprimer</button></div>`).join('')}</details>`:''}`;
 },
 manger(){
-  return `<h1>Manger</h1><p class="mut">Simple et rapide, pour une personne. Les consignes de ton médecin nutritionniste passent avant tout.</p>
+  return `<h1>Manger</h1><p class="mut">Simple et rapide, pour une personne.</p>
   <p class="note">Un repère : 3 repas et 2 collations. Si tu rates l’un d’eux, prends le suivant normalement.</p>
   ${Object.entries(REPAS).map(([t,l])=>`<h2>${t}</h2>${l.map(r=>`<details class="exo"><summary><b>${r[0]}</b><span class="mut">${r[1]}</span></summary><p><b>Il faut :</b> ${r[2]}.</p><p><b>Comment :</b> ${r[3]}</p></details>`).join('')}`).join('')}
   <h2>Courses de base</h2><ul>${['Pâtes, riz micro-ondes, pain de mie, flocons d’avoine','Œufs, lait entier, yaourts grecs, fromage râpé, crème','Thon, jambon, lardons, steak haché, poulet cuit','Sauce tomate, petits pois et légumes surgelés','Bananes, beurre de cacahuète, noix, céréales','Huile d’olive, beurre, miel ou confiture'].map(x=>`<li>${x}</li>`).join('')}</ul>`;
@@ -435,24 +452,42 @@ const image=(id,n=1)=>`<img class="dessin" src="img/${id}-${n}.webp" alt="" load
 const dessin=id=>image(id);
 const mouvement=id=>id==='gainage'?image(id):`<div class="mouvement"><figure>${image(id,1)}<figcaption>Départ</figcaption></figure><figure>${image(id,2)}<figcaption>Arrivée</figcaption></figure></div>`;
 /* plats vus de dessus */
-const assiette=(fond,o)=>`<svg class="dessin" viewBox="0 0 120 90" style="background:${fond}" aria-hidden="true"><ellipse cx="60" cy="47" rx="44" ry="36" fill="#fff"/><ellipse cx="60" cy="47" rx="34" ry="27" fill="#f1f1ee"/>${o}</svg>`;
-const pates=(a,b)=>P('M38 48q8-18 18-2t20-6M40 56q12-14 22 0t18-8M44 38q10-8 18 4t16 2','#f0b429',5)+C(52,44,5,a)+C(68,52,5,a)+C(64,36,4,b)+C(46,56,4,b);
-const tranche=(x,y,f)=>`<rect x="${x}" y="${y}" width="28" height="28" rx="7" fill="${f}" stroke="#a8641e" stroke-width="3"/>`;
+// style « peint » : fond sombre, assiette en relief, gros éléments lisibles en petit
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="faience" cx=".4" cy=".35"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#cfd3da"/></radialGradient></defs></svg>');
+const E=(x,y,rx,ry,f,a=0,o=1)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" opacity="${o}" transform="rotate(${a} ${x} ${y})"/>`;
+const S=(d,f,c='none',w=0)=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const assiette=o=>`<svg class="dessin" viewBox="0 0 200 150" style="background:#2b2f36" aria-hidden="true">${E(104,81,70,66,'#000',0,.35)}<circle cx="100" cy="75" r="68" fill="url(#faience)"/><circle cx="100" cy="75" r="53" fill="none" stroke="#d5d8de" stroke-width="2"/>${o}</svg>`;
+const bol=(dedans,o)=>assiette(`<circle cx="100" cy="75" r="47" fill="#3f6fb5"/><circle cx="100" cy="75" r="39" fill="${dedans}"/>${o}`);
+const lot=(l,f)=>l.map(f).join('');
+const penne=([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${S('M-15-6L11-6L16 6L-10 6Z','#f2bd4a','#c8902a',1.5)}${S('M-9-2H8','none','#ffe3a0',2)}</g>`;
+const fond_pates=lot([[72,60,-30],[100,46,15],[128,62,40],[84,82,70],[116,84,-20],[76,102,20],[104,106,-55],[128,98,10],[98,70,35],[64,80,-60],[138,78,-75],[92,56,-70]],penne);
+const points=(l,r,f)=>lot(l,([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`);
+const pain=(x,y,a,mie,extra='')=>`<g transform="translate(${x} ${y}) rotate(${a})">${E(3,26,30,8,'#000',0,.15)}${S('M-27-19Q-33-34-13-32Q0-37 13-32Q33-34 27-19L25 25Q0 30-25 25Z','#b5651d')}${S('M-22-18Q-25-28-11-27Q0-31 11-27Q25-28 22-18L20 20Q0 24-20 20Z',mie)}${extra}</g>`;
+const banane=l=>lot(l,([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#fbeaa6" stroke="#e8c65a" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3" fill="none" stroke="#c99a3c" stroke-width="1.5" stroke-dasharray="2 2"/>`);
+const banane_entiere=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})">${S('M-32-8Q0 30 34-10Q4 8-32-8Z','#ffd43b','#c99a1c',2)}${S('M34-10l4-6','none','#7a5a12',4)}</g>`;
+const cubes=l=>lot(l,([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-10" y="-10" width="20" height="20" rx="5" fill="#f08a2c" stroke="#b85c14" stroke-width="2"/></g>`);
+const bouteille=(x,couleur)=>S(`M${x} 46q0-10 10-10h14q10 0 10 10v66q0 9-9 9h-16q-9 0-9-9Z`,couleur)+S(`M${x+7} 24h20v13h-20z`,'#2b2f36')+S(`M${x} 66h34v28h-34z`,'#fff');
 const PLAT={
-'Pain perdu banane':assiette('#ffe8b3',tranche(36,32,'#f4b860')+tranche(56,36,'#eca94a')+C(52,44,6,'#ffe066')+C(68,50,6,'#ffe066')+C(62,38,6,'#ffe066')),
-'Porridge cacahuète':assiette('#f3dfc8',C(60,47,24,'#e8cfa3')+C(52,42,6,'#ffe066')+C(66,40,6,'#ffe066')+P('M46 56q12 8 28-4','#a8641e',5)),
-'Tartines et yaourt':assiette('#ffd6de',tranche(34,34,'#f6d29b')+P('M40 42h16M40 52h16','#c2255c',5)+C(76,48,12,'#fff')+C(76,48,8,'#e9ecef')),
-'Pâtes au thon':assiette('#cfeaff',pates('#c99a86','#40a02b')),
-'Pâtes bolo':assiette('#ffd9c9',pates('#c92a2a','#8a3b12')),
-'Pâtes carbo express':assiette('#fff0a6',pates('#e8590c','#ffd43b')),
-'Riz poulet crème':assiette('#d3f4cf',[44,52,60,68,76,48,56,64,72].map((x,i)=>C(x,38+(i>4?10:0)+(i%2)*5,4,'#fff6d5')).join('')+tranche(46,48,'#e0a96d')+C(78,44,5,'#40a02b')),
-'Omelette fromage':assiette('#ffe8b3','<path d="M32 52a28 24 0 0 1 56 0z" fill="#ffcc33" stroke="#d99a00" stroke-width="3"/>'+C(52,44,3,'#fff6d5')+C(66,40,3,'#fff6d5')),
-'Croque-monsieur':assiette('#ffd9c9',tranche(46,32,'#f0b45a')+P('M46 50l28 8','#ffe066',7)),
-'Yaourt grec et céréales':assiette('#c9f2ea',C(60,47,24,'#fff')+[50,62,70,56,66].map((x,i)=>C(x,38+i*4,4,'#c98a2b')).join('')),
-'Pain et beurre de cacahuète':assiette('#f3dfc8',tranche(46,32,'#f6d29b')+P('M52 42q10-6 16 2M52 52q8 8 16-2','#a8641e',6)),
-'Boisson protéinée et banane':assiette('#e3f0ff','<rect x="44" y="24" width="22" height="46" rx="8" fill="#1864ab"/><rect x="49" y="18" width="12" height="8" fill="#2b2f36"/>'+P('M78 30q10 24-10 40','#ffd43b',9)),
-'Sandwich thon':assiette('#cfeaff','<path d="M34 62L60 26L86 62Z" fill="#f6d29b" stroke="#a8641e" stroke-width="3"/>'+P('M40 58h40','#c99a86',6)+P('M46 50h28','#40a02b',4)),
-'Poignée de noix et fruits secs':assiette('#f3dfc8',[[46,40,'#a8641e'],[60,36,'#d9a066'],[72,44,'#7a4a1d'],[52,54,'#5f3dc4'],[66,56,'#a8641e'],[58,46,'#d9a066']].map(([x,y,f])=>C(x,y,7,f)).join(''))};
+'Milkshake banane spéculoos':assiette(S('M74 40h52l-8 82H82Z','#d9a66b')+S('M76 40h48l-2 12H78Z','#f1d7b0')+S('M108 40l16-22','none','#2b2f36',5)+banane([[72,44]])),
+'Poulet et patate douce à l’airfryer':assiette(cubes([[74,62,15],[96,52,-20],[78,90,-10],[100,78,35],[100,104,5]])+lot([[124,62,-20],[132,88,30],[118,102,-10]],([x,y,a])=>E(x,y,15,10,'#c98a45',a)+E(x-3,y-3,6,3,'#e4ae6c',a))),
+'Steak et frites de patate douce':assiette(lot([[64,66,70],[72,78,95],[82,64,60],[80,92,110],[68,94,80],[92,80,85]],([x,y,a])=>`<rect x="${x-4}" y="${y-20}" width="9" height="40" rx="4" fill="#f08a2c" stroke="#b85c14" stroke-width="1.5" transform="rotate(${a-75} ${x} ${y})"/>`)+E(126,80,27,23,'#7a3416')+S('M108 72l30 22M118 64l28 22','none','#4f210d',4)),
+'Salade de pâtes aux sardines':bol('#fbfbf8',lot([[82,58,-30],[110,60,25],[80,90,40],[112,92,-15],[98,104,10]],penne)+lot([[92,70,20],[104,82,20]],([x,y,a])=>E(x,y,20,7,'#8fa9bd',a)+E(x-2,y-2,13,2.5,'#d3e0ea',a)+E(x+16,y+6,4,5,'#5f7c93',a))+points([[72,74],[124,74],[100,52]],7,'#d9342b')+points([[90,88],[118,62],[76,66],[108,104]],3.5,'#ffd43b')),
+'Wrap poulet':assiette(lot([[82,68],[112,88]],([x,y])=>`<g transform="rotate(28 ${x} ${y})"><rect x="${x-36}" y="${y-15}" width="72" height="30" rx="13" fill="#f1d29a" stroke="#c79a55" stroke-width="2"/>${E(x+34,y,8,13,'#fbeac2')}${E(x+34,y-4,4,4,'#4c9a2f')}${E(x+34,y+4,4,4,'#c98a45')}</g>`)),
+'Marbré et lait':assiette(pain(84,78,-10,'#f4d9a0',S('M-16-8Q0-18 6-4Q18 4 8 14Q-6 8-10 16Q-18 6-16-8Z','#6b3a1f'))+S('M116 52h32l-5 62h-22Z','#dfeefb','#8fb8de',2)+S('M118 66h28l-4 46h-20Z','#fff')),
+'Pop-corn et yaourt à boire':assiette(points([[68,62],[82,54],[92,66],[72,78],[88,82],[66,94],[82,98],[94,94],[80,68]],10,'#f6cf6a')+points([[70,60],[84,52],[90,80],[68,92],[84,96],[94,64]],6,'#fff3c4')+bouteille(114,'#a4508b')),
+'Pain perdu banane':assiette(pain(82,68,-16,'#f4c766',E(-4,-4,13,9,'#e8932f',0,.55))+pain(118,82,14,'#f4c766',E(5,8,12,8,'#d9791f',0,.5))+banane([[122,48],[140,68],[70,106],[96,114]])),
+'Tartines et yaourt':assiette(pain(76,70,-12,'#f6d29b',E(0,2,16,15,'#c2255c',0,.9)+E(-5,-4,5,3,'#fff',-20,.35))+`<circle cx="132" cy="84" r="27" fill="#3f6fb5"/><circle cx="132" cy="84" r="21" fill="#fbfbf8"/>`+S('M122 84q10-12 20 0','none','#e3e3dc',4)),
+'Pâtes au thon':assiette(fond_pates+lot([[86,66,10],[116,70,-30],[98,94,40]],([x,y,a])=>E(x,y,12,8,'#c98d72',a)+E(x-2,y-2,6,3,'#e2ad95',a))+points([[72,74],[104,60],[126,86],[84,98],[112,110],[130,54]],5,'#4c9a2f')),
+'Pâtes bolo':assiette(fond_pates+S('M72 74Q70 50 98 56Q128 46 130 74Q138 100 108 98Q76 108 72 74Z','#b92d1c')+points([[86,68],[104,64],[116,80],[94,86],[108,90],[82,82]],5,'#7a3416')+E(101,62,11,5,'#3f8f2c',-30)),
+'Pâtes carbo express':assiette(fond_pates+lot([[82,62,20],[112,56,-25],[96,82,50],[124,86,5],[78,96,-40],[106,104,25]],([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${S('M-8-5h16v10h-16z','#c2553f')}${S('M-8 0h16','none','#f2b8a6',2.5)}</g>`)+points([[92,52],[110,72],[70,80],[132,70],[100,96],[88,110]],2.5,'#fff6d5')),
+'Riz poulet crème':assiette(E(78,75,31,38,'#f7f3e6')+points([[64,56],[80,50],[72,68],[90,66],[62,80],[82,84],[70,98],[92,94],[78,108]],3,'#e4dcc4')+S('M100 48Q132 42 140 70Q146 100 116 108Q96 100 100 75Z','#f3e3ba')+lot([[118,62,-20],[126,82,30],[112,92,-10]],([x,y,a])=>E(x,y,14,9,'#c98a45',a)+E(x-3,y-3,6,3,'#e4ae6c',a))+points([[108,74],[134,68],[126,100]],5,'#4c9a2f')),
+'Omelette fromage':assiette(S('M48 92Q50 38 100 40Q152 42 152 92Q100 110 48 92Z','#ffcc33','#d99a00',3)+S('M50 91Q100 106 150 91','none','#fff0b0',6)+E(82,64,13,7,'#f2a81d',-20,.6)+E(118,74,15,8,'#f2a81d',15,.55)+points([[96,56],[108,62],[72,78],[130,82]],3,'#4c9a2f')),
+'Croque-monsieur':assiette(pain(100,74,-8,'#e9a94e',S('M-16-12q14-6 30 2q4 14-6 22q-18 6-24-4z','#ffd95e')+E(-4,-2,6,4,'#e8932f',0,.8)+E(8,8,5,3,'#e8932f',0,.8))+S('M72 100q10 8 22 3','none','#ffd95e',6)),
+'Yaourt aromatisé et céréales':bol('#f7b8c9',points([[82,62],[94,56],[90,70],[106,64],[116,72],[102,76],[84,80]],6,'#c98a2b')+points([[94,62],[110,70],[88,76]],4,'#e3b25c')+S('M80 92q10-10 20 0t20-4','none','#eaa417',5)),
+'Pain et beurre de cacahuète':assiette(pain(78,72,-12,'#f6d29b',S('M-15-14Q0-20 15-12Q20 4 12 16Q-4 22-16 12Q-20-2-15-14Z','#b4752f')+S('M-9-4q9-7 18 1','none','#d79a52',3))+banane([[126,58],[134,82],[120,104]])),
+'Boisson protéinée et banane':assiette(E(84,124,24,6,'#000',0,.18)+S('M66 46Q66 36 76 36h16q10 0 10 10v68q0 9-9 9H75q-9 0-9-9Z','#1864ab')+S('M74 24h20v13H74z','#2b2f36')+S('M66 64h36v32H66z','#f1f3f5')+S('M74 74h20M74 84h14','none','#1864ab',4)+S('M73 46v12','none','#74b0e8',4)+banane_entiere(130,80,-62)),
+'Sandwich thon':assiette(E(104,112,48,8,'#000',0,.15)+S('M52 102L100 30L150 102Z','#f6d29b','#b5651d',7)+S('M62 86H138','none','#c98d72',11)+S('M58 94q10-7 20 0t20 0t20 0t24 0','none','#4c9a2f',6)+S('M70 76H130','none','#ffd95e',7)),
+'Poignée de noix et fruits secs':assiette(lot([[78,58,-30],[118,62,25],[96,92,60],[132,90,-45]],([x,y,a])=>E(x,y,14,9,'#a8641e',a)+E(x-3,y-3,7,3,'#c9873f',a))+lot([[100,56],[74,88],[120,108]],([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="#d9a066"/>${S(`M${x-7} ${y-4}q7 8 14 0M${x} ${y-10}v20`,'none','#a9713c',2)}`)+points([[96,72],[112,82],[82,74],[68,70],[104,110],[138,72],[84,108]],6,'#6b2f4f'))};
 
 dots=(s,color,px)=>`<span style="color:${color};font-size:${px*7}px" class="dots">${esc(s)}</span>`;
 
@@ -486,7 +521,7 @@ const exosBase=ecrans.exos,mangerBase=ecrans.manger;
 ecrans.exos=()=>exosBase()+'<p class="mut" style="margin-top:14px">Images : open-exercise-illustrations (domaine public), générées par IA. Ta salle peut avoir d’autres modèles : en cas de doute, demande à l’accueil.</p>';
 const exosGrille=ecrans.exos;
 ecrans.exos=()=>exosGrille().replace(/<\/h2>(?=<details class="carte">)/g,'</h2><div class="grille">').replace(/<\/details>(?=<h2>)/g,'</details></div>');
-ecrans.manger=()=>`<h1>Manger</h1><p class="mut">Les consignes de ton médecin nutritionniste passent avant tout.</p>
+ecrans.manger=()=>`<h1>Manger</h1>
 ${Object.entries(REPAS).map(([t,l])=>`<h2>${t}</h2><div class="grille">${l.map(r=>`<details class="carte"><summary>${PLAT[r[0]]}<b>${r[0]}</b><span class="mut">${r[1]}</span></summary><p><b>Il faut :</b> ${r[2]}.</p><p><b>Comment :</b> ${r[3]}</p></details>`).join('')}</div>`).join('')}
 <h2>Courses de base</h2>${mangerBase().split('<h2>Courses de base</h2>')[1]}`;
 
@@ -506,16 +541,22 @@ const actions={
 /* ---------- série compacte, repas guidés, courses, pesée ---------- */
 // [à acheter, étapes]
 const TUTO={
+'Milkshake banane spéculoos':[['Lait entier','Bananes','Spéculoos','Pâte d’arachide lisse'],['Mets le lait, la banane, 4 spéculoos et une cuillère de pâte d’arachide dans un mixeur.','Mixe jusqu’à ce que ce soit bien lisse.','À boire tout de suite, ou en bouteille isotherme pour les cours.']],
+'Poulet et patate douce à l’airfryer':[['Patates douces','Poulet en morceaux','Huile d’olive','Paprika'],['Coupe la patate douce en cubes, mélange avec un filet d’huile et le paprika.','Airfryer 190 °C, 10 min.','Ajoute le poulet huilé, secoue le panier.','Encore 12 à 15 min : le poulet ne doit plus être rose au milieu.']],
+'Steak et frites de patate douce':[['Patates douces','Steak haché','Huile d’olive'],['Coupe la patate douce en bâtonnets, mélange avec un filet d’huile.','Airfryer 190 °C, 15 à 20 min, secoue à mi-cuisson.','Cuis le steak à la poêle jusqu’à ce qu’il ne reste plus de rose.']],
+'Salade de pâtes aux sardines':[['Pâtes','Sardines en boîte','Tomates cerises','Maïs','Mayonnaise'],['Cuis les pâtes, égoutte et rince à l’eau froide.','Ajoute sardines, maïs, tomates coupées et mayonnaise.','Mets en boîte, au frigo. Transporte dans un sac isotherme.']],
+'Wrap poulet':[['Galettes de blé','Poulet cuit','Fromage en tranches','Sauce','Salade'],['Pose le poulet, le fromage, la salade et la sauce sur la galette.','Replie les côtés et roule serré.','Emballe et garde au frais.']],
+'Marbré et lait':[['Marbré au chocolat','Lait ou lait aromatisé'],['Deux tranches de marbré, ou des Doowap.','Avec un grand verre de lait.']],
+'Pop-corn et yaourt à boire':[['Pop-corn sucré','Yop'],['Un bol de pop-corn.','Un Yop, au goût que tu veux.']],
 'Pain perdu banane':[['Pain de mie','Œufs','Lait entier','Beurre','Bananes'],['Casse 2 œufs dans une assiette creuse, ajoute le lait et fouette.','Trempe les 4 tranches des deux côtés.','Fais fondre le beurre dans la poêle à feu moyen.','Cuis 2 à 3 min par côté, jusqu’à ce que ce soit doré et que l’œuf soit cuit.','Ajoute la banane en rondelles.']],
-'Porridge cacahuète':[['Flocons d’avoine','Lait entier','Bananes','Beurre de cacahuète'],['Mets l’avoine et le lait dans un grand bol.','Micro-ondes 1 min 30, remue.','Encore 1 min, en surveillant que ça ne déborde pas.','Ajoute la banane et le beurre de cacahuète.']],
-'Tartines et yaourt':[['Pain de mie','Beurre','Confiture','Yaourts grecs','Lait entier'],['Grille le pain si tu veux.','Beurre et confiture.','Sers avec le yaourt et le verre de lait.']],
+'Tartines et yaourt':[['Pain de mie','Beurre','Confiture','Yaourts aromatisés sans morceaux','Lait entier'],['Grille le pain si tu veux.','Beurre et confiture.','Sers avec le yaourt et le verre de lait.']],
 'Pâtes au thon':[['Pâtes','Thon en boîte','Crème','Fromage râpé','Petits pois surgelés'],['Fais bouillir une grande casserole d’eau salée.','Verse les pâtes, et les petits pois 5 min avant la fin.','Égoutte et remets dans la casserole.','Ajoute le thon égoutté et la crème, 2 min à feu doux.','Parsème de fromage.']],
 'Pâtes bolo':[['Pâtes','Steak haché','Sauce tomate','Huile d’olive'],['Mets l’eau des pâtes à bouillir.','Émiette le steak dans une poêle avec l’huile, cuis jusqu’à ce qu’il ne reste plus de rose.','Ajoute la sauce tomate, 5 min à feu doux.','Cuis les pâtes, égoutte, verse la sauce dessus.']],
 'Pâtes carbo express':[['Pâtes','Lardons','Œufs','Fromage râpé','Crème'],['Cuis les pâtes.','Pendant ce temps, dore les lardons à la poêle.','Fouette les œufs avec la crème et le fromage.','Mets pâtes et lardons à feu doux, verse le mélange.','Remue jusqu’à ce que les œufs soient cuits.']],
 'Riz poulet crème':[['Riz micro-ondes','Poulet cuit','Crème','Légumes surgelés'],['Chauffe les légumes à la poêle 5 min.','Ajoute le poulet et la crème, laisse bien chauffer.','Passe le riz au micro-ondes comme indiqué sur le sachet.','Mélange le tout.']],
 'Omelette fromage':[['Œufs','Fromage râpé','Pain de mie','Huile d’olive'],['Fouette 3 œufs avec une pincée de sel.','Huile dans la poêle, feu moyen, verse les œufs.','Quand le dessus prend, ajoute le fromage.','Plie en deux et cuis jusqu’à ce que ce soit pris.','Mange avec le pain.']],
 'Croque-monsieur':[['Pain de mie','Jambon','Fromage râpé','Beurre'],['Beurre une face de chaque tranche.','Jambon et fromage entre deux tranches, beurre à l’extérieur.','Poêle à feu moyen, 3 min par côté, ou four 8 min à 200 °C.']],
-'Yaourt grec et céréales':[['Yaourts grecs','Céréales ou granola','Miel'],['Yaourt dans un bol.','Céréales par-dessus, un filet de miel.']],
+'Yaourt aromatisé et céréales':[['Yaourts aromatisés sans morceaux','Céréales ou granola'],['Yaourt goût fraise, framboise ou myrtille, sans morceaux, dans un bol.','Céréales par-dessus.']],
 'Pain et beurre de cacahuète':[['Pain de mie','Beurre de cacahuète','Bananes'],['Tartine deux tranches.','Ajoute la banane en rondelles et referme.']],
 'Boisson protéinée et banane':[['Boisson lactée protéinée','Bananes'],['Mets les deux dans ton sac avant de partir.','À prendre après la séance ou au travail.']],
 'Sandwich thon':[['Pain de mie','Thon en boîte','Mayonnaise','Fromage en tranches'],['Égoutte le thon et écrase-le avec la mayonnaise.','Étale sur le pain, ajoute le fromage, referme.','Au frais si tu le manges plus tard.']],
@@ -530,12 +571,12 @@ const carteRepas=({r})=>`<details class="carte repas"><summary>${PLAT[r[0]]}<b>$
 <p><b>Il faut :</b> ${r[2]}.</p><ol class="tuto">${TUTO[r[0]][1].map(e=>`<li>${e}</li>`).join('')}</ol>
 <button class="wide" data-act="addc" data-r="${esc(r[0])}">Ajouter aux courses</button></details>`;
 let tour=0;
-function moment(){const h=new Date().getHours();return h>=5&&h<11?['Ce matin','Petit-déjeuner']:h>=11&&h<15?['Ce midi','Repas']:h>=18&&h<22?['Ce soir','Repas']:['Une collation','Collations sans cuisiner']}
+function moment(){const h=new Date().getHours();return h>=5&&h<11?['Ce matin','Petit-déjeuner']:h>=11&&h<15?['Ce midi','À emporter en cours']:h>=18&&h<22?['Ce soir','Repas']:['Une collation','Collations sans cuisiner']}
 function idees(){
   const l=tousRepas().filter(x=>x.cat===moment()[1]);
   return Array.from({length:Math.min(2,l.length)},(_,i)=>carteRepas(l[(tour*2+i)%l.length])).join('');
 }
-ecrans.manger=()=>`<h1>Manger</h1><p class="mut">Les consignes de ton médecin nutritionniste passent avant tout.</p>
+ecrans.manger=()=>`<h1>Manger</h1>
 <h2>${moment()[0]}, au choix</h2><div class="grille" id="idees">${idees()}</div><button class="wide" data-act="autres">D’autres idées</button>
 <h2>Ma liste de courses</h2><div id="courses">${listeCourses()}</div>
 <h2>Toutes les recettes</h2>${Object.keys(REPAS).map(cat=>`<details class="exo"><summary><b>${cat}</b></summary><div class="grille">${tousRepas().filter(x=>x.cat===cat).map(carteRepas).join('')}</div></details>`).join('')}`;
@@ -581,6 +622,107 @@ Object.assign(actions,{
   delc(){data.courses=courses().filter(c=>!c.ok);save();$('#courses').innerHTML=listeCourses()}
 });
 $('#rest').insertAdjacentHTML('beforeend','<p>Téléphone verrouillé ? Avec tes écouteurs, dis « Dis Siri, minuteur 90 secondes ».</p>');
+
+const CARDIO=`<div class="note"><b>Cardio doux, si tu veux</b>
+<p>10 à 15 min de vélo ou de marche, en pouvant parler en phrases entières. 1 à 2 fois par semaine au maximum, avec l’accord de ton médecin.</p>
+<p>Ces jours-là, ajoute une collation : pain et beurre de cacahuète, ou boisson protéinée et banane.</p>
+<p>Vertiges, douleur dans la poitrine, cœur qui s’emballe : arrête-toi et consulte. Si ça ne passe pas, appelle le 15.</p>
+<button class="wide" data-go="manger">Voir les collations</button></div>`;
+const finBase=ecrans.fin;
+ecrans.fin=()=>finBase().replace('<button class="cta"',CARDIO+'<button class="cta"');
+
+/* ---------- menu de la semaine ---------- */
+// lundi → dimanche : [petit-déj, midi, soir]
+const MENU=[
+['Milkshake banane spéculoos','Salade de pâtes aux sardines','Poulet et patate douce à l’airfryer'],
+['Tartines et yaourt','Salade de pâtes aux sardines','Pâtes bolo'],
+['Milkshake banane spéculoos','Wrap poulet','Poulet et patate douce à l’airfryer'],
+['Pain perdu banane','Wrap poulet','Pâtes bolo'],
+['Milkshake banane spéculoos','Sandwich thon','Pâtes au thon'],
+['Pain perdu banane','Croque-monsieur','Steak et frites de patate douce'],
+['Milkshake banane spéculoos','Omelette fromage','Pâtes carbo express']];
+const SEMAINE=['3 L de lait entier','8 yaourts aromatisés sans morceaux','6 Yop','12 œufs','Beurre','Crème (2 petites briques)','Fromage râpé','Fromage en tranches','Jambon','Lardons','Poulet cru, 500 g','Poulet cuit, 1 paquet','Steaks hachés, 4','10 bananes','3 patates douces','Tomates cerises','1 salade','Pain de mie, 2 paquets','Galettes de blé','Marbré au chocolat','Pâtes, 1 kg','Sardines, 2 boîtes','Thon, 2 boîtes','Sauce tomate','Maïs','Mayonnaise','Spéculoos','Pâte d’arachide lisse','Céréales','Pop-corn sucré','Noix','Petits pois surgelés','Huile, paprika, confiture (vérifie tes placards)'];
+const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const recette=n=>tousRepas().find(x=>x.r[0]===n);
+const mangerAvant=ecrans.manger;
+ecrans.manger=()=>{
+  const j=(new Date().getDay()+6)%7;
+  return mangerAvant().replace('</h1>',`</h1><h2>Aujourd’hui, ${JOURS[j].toLowerCase()}</h2><div class="grille">${MENU[j].map((n,i)=>`<div><p class="mut">${['Petit-déj','Midi','Soir'][i]}</p>${carteRepas(recette(n))}</div>`).join('')}</div>
+  <details class="exo"><summary><b>Toute la semaine</b></summary>${MENU.map((m,i)=>`<p><b>${JOURS[i]}</b><br>${m.join(' · ')}</p>`).join('')}<p class="mut">Pour les cours, prépare le midi la veille et garde-le au frais.</p></details>
+  <button class="wide" data-act="semaine">Mettre les courses de la semaine dans ma liste</button>
+  <details class="exo"><summary><b>Yaourts, surgelés : quoi prendre ?</b></summary><p><b>Yaourt aromatisé :</b> avec un goût (fraise, framboise, myrtille, vanille) et sans morceaux. Au lait entier, il apporte plus. Le Yop (yaourt à boire) marche très bien.</p><p><b>Légumes et fruits surgelés :</b> bonne idée. Déjà coupés, ils se gardent longtemps et passent à l’airfryer ou au micro-ondes.</p></details>`);
+};
+
+/* ---------- ressenti et progression ---------- */
+const RESSENTIS={1:'Épuisé',2:'Dur',3:'Bien',4:'Trop facile'};
+const CONSEIL={1:'La dernière fois tu étais épuisé : garde les mêmes charges, et tu peux enlever une série.',2:'La dernière fois c’était dur : garde les mêmes charges.',4:'La dernière fois c’était trop facile : tu peux monter d’un cran si le geste reste propre.'};
+const bilanSeanceBase=bilanSeance;
+bilanSeance=s=>bilanSeanceBase(s)+(RESSENTIS[s.ressenti]?`<p class="mut">Ressenti : ${RESSENTIS[s.ressenti]}</p>`:'');
+const finAvant=ecrans.fin;
+ecrans.fin=()=>{
+  const s=data.seances[0];
+  return finAvant().replace('<h2>',`<h2>Comment tu t’es senti ?</h2><div class="row">${Object.entries(RESSENTIS).map(([v,t])=>`<button data-act="ressenti" data-v="${v}" class="${s.ressenti==v?'choisi':''}" aria-pressed="${s.ressenti==v}">${t}</button>`).join('')}</div><h2>`);
+};
+const setAvant=ecrans.set;
+ecrans.set=()=>{
+  const d=data.draft,c=CONSEIL[data.seances[0]?.ressenti],h=setAvant();
+  return d&&!d.faits.length&&c?h.replace('<h1>',`<p class="note">${c}</p><h1>`):h;
+};
+function progression(){
+  const l=Object.keys(EX).filter(id=>!EX[id][3]).map(id=>{
+    const v=[...data.seances].reverse().flatMap(s=>s.ex.filter(e=>e.id===id&&!e.alt).map(e=>Math.max(...e.sets.map(x=>x.kg||0))));
+    if(!v.length)return '';
+    const max=Math.max(...v)||1,d=Math.round((v[v.length-1]-v[0])*100)/100;
+    return `<div class="exo"><b>${EX[id][0]}</b><p>${v.length>1?`${fr(v[0])} kg → ${fr(v[v.length-1])} kg (${d>0?'+':''}${fr(d)} kg)`:fr(v[0])+' kg, première séance'}</p><div class="barres" aria-hidden="true">${v.slice(-10).map(x=>`<i style="height:${Math.max(8,x/max*100)}%"></i>`).join('')}</div></div>`;
+  }).join('');
+  return l?'<h2>Ma progression</h2><p class="mut">La charge la plus lourde à chaque séance.</p>'+l:'';
+}
+const bilanBase=ecrans.bilan;
+ecrans.bilan=()=>bilanBase().replace('<h2>Sauvegarde</h2>',progression()+'<h2>Sauvegarde</h2>');
+
+/* ---------- motivation et mode sombre ---------- */
+// citations dans le domaine public, traduites de l'anglais sauf Dumas ; les autres phrases sont celles de l'app
+const PHRASES=[
+['Sans lutte, il n’y a pas de progrès.','Frederick Douglass'],
+['Une série à la fois.',''],
+['Le succès se mesure moins à la place atteinte qu’aux obstacles surmontés.','Booker T. Washington'],
+['Venir, c’est déjà une victoire.',''],
+['Continue de t’accrocher.','Paul Laurence Dunbar'],
+['Une semaine ratée ne t’enlève rien. Reprends.',''],
+['Attendre et espérer.','Alexandre Dumas'],
+['Mange, soulève, dors. Recommence.','']];
+const phrases=()=>[...(data.phrases||[]).map(t=>[t,'Ma phrase']),...PHRASES];
+let decalage=0;
+const phraseDuJour=()=>{const l=phrases();return l[(Math.floor(Date.now()/JOUR)+decalage)%l.length]};
+const sombre=()=>data.sombre??matchMedia('(prefers-color-scheme: dark)').matches;
+function theme(){
+  const s=sombre();
+  document.documentElement.classList.toggle('sombre',s);
+  document.querySelector('meta[name=theme-color]').content=s?'#101317':'#f2f3f5';
+}
+const homeAvant=ecrans.home;
+ecrans.home=()=>{
+  const [t,a]=phraseDuJour();
+  return `<div class="board motiv"><p class="phrase">« ${esc(t)} »</p>${a?`<p class="mut">${esc(a)}</p>`:''}<div class="row"><button data-act="phrase">Une autre</button><button data-act="theme">${sombre()?'Mode clair':'Mode sombre'}</button></div></div>`
+  +homeAvant()
+  +`<details class="exo"><summary><b>Mes phrases</b><span class="mut">Ajoute celles de tes rappeurs et de tes modèles</span></summary><div class="row"><input id="maphrase" maxlength="140" placeholder="Ta phrase" aria-label="Nouvelle phrase"><button data-act="addp" style="flex:0 0 100px">Ajouter</button></div>${(data.phrases||[]).map((p,i)=>`<div class="line"><span>${esc(p)}</span><button data-act="delp" data-i="${i}">Supprimer</button></div>`).join('')}</details>`;
+};
+Object.assign(actions,{
+  semaine(b){
+    for(const n of SEMAINE)if(!courses().some(c=>c.n===n))courses().push({n,ok:false});
+    if(save()){b.textContent='Ajouté à la liste ✓';$('#courses').innerHTML=listeCourses()}
+  },
+  ressenti(b){const s=data.seances[0],y=scrollY;s.ressenti=Number(b.dataset.v);save();render();scrollTo(0,y)},
+  phrase(){decalage++;render()},
+  theme(){data.sombre=!sombre();save();theme();render()},
+  addp(){
+    const t=$('#maphrase').value.trim();if(!t)return;
+    (data.phrases||(data.phrases=[])).unshift(t);decalage=-Math.floor(Date.now()/JOUR)%phrases().length+phrases().length;
+    save();render();
+  },
+  delp(b){data.phrases.splice(Number(b.dataset.i),1);save();render()}
+});
+theme();
 
 document.addEventListener('click',e=>{
   const p=e.target.closest('[data-point]');if(p){say(p.dataset.point);return}
